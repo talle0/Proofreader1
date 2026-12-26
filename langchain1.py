@@ -16,7 +16,7 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_anthropic import ChatAnthropic
 aaa = ChatOpenAI(model="gpt-4o-mini")
 google = ChatGoogleGenerativeAI(
-    model="gemini-2.5-flash",
+    model="gemini-3.5-flash-lite",
     google_api_key=st.secrets["GOOGLE_API_KEY"]
 )
 claude = ChatAnthropic(model="claude-haiku-4-5-20251001")
