@@ -24,6 +24,38 @@ claude = ChatAnthropic(model="claude-haiku-4-5-20251001")
 
 st.title("Your Proofreader")
 
+def extract_text(content):
+    """Return user-facing text from a LangChain model response."""
+    if content is None:
+        return ""
+    if isinstance(content, str):
+        return content
+
+    if isinstance(content, dict):
+        if "text" in content and isinstance(content["text"], str):
+            return content["text"]
+        if "content" in content:
+            return extract_text(content["content"])
+        return ""
+
+    if isinstance(content, (list, tuple)):
+        parts = []
+        for item in content:
+            text = extract_text(item)
+            if text:
+                parts.append(text)
+        return "\n\n".join(parts)
+
+    text = getattr(content, "text", None)
+    if isinstance(text, str):
+        return text
+
+    nested_content = getattr(content, "content", None)
+    if nested_content is not None:
+        return extract_text(nested_content)
+
+    return str(content)
+
 def isEnglishOrKorean(input_s):
     k_count = 0
     e_count = 0
@@ -68,15 +100,15 @@ def proofreading(input):
         Please change following sentences to more proper sentences for academic journals. \
         Please give me only edited sentences without any explanations: "+answer1
     aca_goo=google.invoke(academic_high)
-    st.write("학술 교정 (Google-Gemini)\n\n", aca_goo.content)
+    st.write("학술 교정 (Google-Gemini)\n\n", extract_text(aca_goo.content))
 
     # 학술 교정 (간단히, Google)
     st.markdown("---")
     academic_simple="I want you to act as an academic English proofreader. \
         Please change following sentences to more plain and simple sentences. \
-        Please give me only edited sentences without any explanations: "+aca_high
+        Please give me only edited sentences without any explanations: "+answer1
     aca_simple=google.invoke(academic_simple)
-    st.write("학술 교정 (보다 간단하고 이해하기 쉽게, Google-Gemini)\n\n", aca_simple.content)
+    st.write("학술 교정 (보다 간단하고 이해하기 쉽게, Google-Gemini)\n\n", extract_text(aca_simple.content))
 
     # 영어 번역 (Cluad3)
     st.markdown("---")
