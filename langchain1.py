@@ -20,7 +20,7 @@ google = ChatGoogleGenerativeAI(
     google_api_key=st.secrets["GOOGLE_API_KEY"]
 )
 claude = ChatAnthropic(model="claude-haiku-4-5-20251001")
-deeplt = deepl.Translator(DEEPL_API_KEY)
+## deeplt = deepl.Translator(DEEPL_API_KEY)
 
 st.title("Your Proofreader")
 
